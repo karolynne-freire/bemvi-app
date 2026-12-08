@@ -1,52 +1,109 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { auth } from '../../../firebaseConfig';
 import { useAuth } from '../../contexts/AuthContext';
 import AcessoRapido from '../../components/AcessoRapido';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function HomeScreen({ abaHome, onNavegar }) {
-  const { user, cadastrouMaeAtipica, maesOnline } = useAuth();
+  const { user, nome, modoAnonimo, cadastrouMaeAtipica, maesOnline } = useAuth();
 
   const maeEstaOnline = Boolean(user) || cadastrouMaeAtipica;
   const mostrarContadorMaesOnline = maeEstaOnline && maesOnline > 0;
   const mostrarTelaBemVindoMae =
     mostrarContadorMaesOnline && (abaHome === 'bem_vindo_mae' || abaHome === 'inicio');
 
+  const primeiroNome = modoAnonimo
+    ? 'Mãe'
+    : (
+        nome ||
+        auth.currentUser?.displayName ||
+        (auth.currentUser?.email ? auth.currentUser.email.split('@')[0] : '') ||
+        'Mãe'
+      )
+        .trim()
+        .split(' ')[0];
+
   if (mostrarTelaBemVindoMae) {
     return (
       <ScrollView
-        style={styles.scrollBemVindo}
-        contentContainerStyle={styles.contentBemVindo}
+        style={styles.scrollHome}
+        contentContainerStyle={styles.contentHome}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.tituloSejaBemVinda}>SEJA BEM VINDA!</Text>
-
-        {mostrarContadorMaesOnline && (
-          <View style={styles.maesOnlineRow}>
-            <Text style={styles.maesOnlineTexto}>Mães Online</Text>
-            <View style={styles.bolinhaOnline} />
-            <Text style={styles.maesOnlineNumero}>{maesOnline}</Text>
+        {/* Banner de boas-vindas estilo BemVi Web */}
+        <View style={[styles.welcomeCard, SHADOWS.card]}>
+          <View style={styles.topAccentBar} />
+          <View style={styles.welcomeHeaderRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.tituloSejaBemVinda}>Olá, {primeiroNome} 🌿</Text>
+              <Text style={styles.subtituloBemVinda}>
+                Você não está sozinha. Nossa rede está aqui para acolher você.
+              </Text>
+            </View>
           </View>
-        )}
 
+          {mostrarContadorMaesOnline && (
+            <View style={styles.maesOnlineBadge}>
+              <View style={styles.bolinhaOnline} />
+              <Text style={styles.maesOnlineTexto}>
+                {maesOnline} {maesOnline === 1 ? 'mãe online agora' : 'mães online agora'}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Cartões de Ação Principal */}
         <TouchableOpacity
-          style={styles.btnAcaoAzul}
+          style={[styles.btnAcaoCard, styles.btnAcaoPrimary, SHADOWS.card]}
           onPress={() => onNavegar('apoio')}
+          activeOpacity={0.85}
         >
-          <Text style={styles.btnAcaoTexto}>PRECISO CONVERSAR</Text>
+          <View style={styles.iconeAcaoClaro}>
+            <Ionicons name="chatbubbles-outline" size={24} color={COLORS.white} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.btnAcaoTituloClaro}>Preciso conversar</Text>
+            <Text style={styles.btnAcaoSubClaro}>
+              Roda de apoio, conversa individual ou anônima
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={COLORS.white} />
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.btnAcaoVerde}
+          style={[styles.btnAcaoCard, styles.btnAcaoSecondary, SHADOWS.card]}
           onPress={() => onNavegar('lista_profissionais')}
+          activeOpacity={0.85}
         >
-          <Text style={styles.btnAcaoTexto}>ENCONTRAR PROFISSIONAL</Text>
+          <View style={styles.iconeAcaoClaro}>
+            <Ionicons name="medkit-outline" size={24} color={COLORS.white} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.btnAcaoTituloClaro}>Encontrar especialista</Text>
+            <Text style={styles.btnAcaoSubClaro}>
+              Profissionais indicados e avaliados por outras mães
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={COLORS.white} />
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.btnAcaoOuro}
+          style={[styles.btnAcaoCard, styles.btnAcaoCardBranco, SHADOWS.card]}
           onPress={() => onNavegar('mapa')}
+          activeOpacity={0.85}
         >
-          <Text style={styles.btnAcaoTexto}>MAPA INCLUSIVO</Text>
+          <View style={[styles.iconeAcaoClaro, { backgroundColor: COLORS.warningTint }]}>
+            <Ionicons name="map-outline" size={24} color={COLORS.warning} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.btnAcaoTituloEscuro}>Mapa inclusivo</Text>
+            <Text style={styles.btnAcaoSubEscuro}>
+              Espaços acolhedores e acessíveis na sua região
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} />
         </TouchableOpacity>
 
         <AcessoRapido onAbrirMapa={() => onNavegar('mapa')} />
@@ -60,29 +117,55 @@ export default function HomeScreen({ abaHome, onNavegar }) {
       contentContainerStyle={styles.contentHome}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.subtitleHome}>Você não está sozinha.</Text>
-
-      <View style={styles.espacoSuperiorHome} />
+      <View style={[styles.welcomeCard, SHADOWS.card]}>
+        <View style={styles.topAccentBar} />
+        <Text style={styles.tituloSejaBemVinda}>Bem-vinda ao BemVi 🌿</Text>
+        <Text style={styles.subtituloBemVinda}>Você não está sozinha.</Text>
+      </View>
 
       <TouchableOpacity
-        style={styles.btnAcaoAzul}
+        style={[styles.btnAcaoCard, styles.btnAcaoPrimary, SHADOWS.card]}
         onPress={() => onNavegar('apoio')}
+        activeOpacity={0.85}
       >
-        <Text style={styles.btnAcaoTexto}>PRECISO CONVERSAR</Text>
+        <View style={styles.iconeAcaoClaro}>
+          <Ionicons name="chatbubbles-outline" size={24} color={COLORS.white} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.btnAcaoTituloClaro}>Preciso conversar</Text>
+          <Text style={styles.btnAcaoSubClaro}>Converse com nossa rede de apoio</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={COLORS.white} />
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.btnHomeVerdeClaro}
+        style={[styles.btnAcaoCard, styles.btnAcaoSecondary, SHADOWS.card]}
         onPress={() => onNavegar('lista_profissionais')}
+        activeOpacity={0.85}
       >
-        <Text style={styles.btnAcaoTexto}>ENCONTRAR PROFISSIONAIS</Text>
+        <View style={styles.iconeAcaoClaro}>
+          <Ionicons name="medkit-outline" size={24} color={COLORS.white} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.btnAcaoTituloClaro}>Encontrar profissionais</Text>
+          <Text style={styles.btnAcaoSubClaro}>Indicações de mães atípicas</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={COLORS.white} />
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.btnHomeAmareloClaro}
+        style={[styles.btnAcaoCard, styles.btnAcaoCardBranco, SHADOWS.card]}
         onPress={() => onNavegar('mapa')}
+        activeOpacity={0.85}
       >
-        <Text style={styles.btnAcaoTexto}>MAPA INCLUSIVO</Text>
+        <View style={[styles.iconeAcaoClaro, { backgroundColor: COLORS.warningTint }]}>
+          <Ionicons name="map-outline" size={24} color={COLORS.warning} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.btnAcaoTituloEscuro}>Mapa inclusivo</Text>
+          <Text style={styles.btnAcaoSubEscuro}>Locais preparados para receber vocês</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} />
       </TouchableOpacity>
 
       <AcessoRapido onAbrirMapa={() => onNavegar('mapa')} />
@@ -93,106 +176,112 @@ export default function HomeScreen({ abaHome, onNavegar }) {
 const styles = StyleSheet.create({
   scrollHome: {
     flex: 1,
-    backgroundColor: '#FAF7F5',
+    backgroundColor: COLORS.bgApp,
   },
   contentHome: {
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 24,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 28,
   },
-  subtitleHome: {
-    textAlign: 'center',
-    fontSize: 14,
-    color: '#222',
-    marginBottom: 14,
+  welcomeCard: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 18,
+    marginBottom: 18,
+    overflow: 'hidden',
   },
-  espacoSuperiorHome: {
-    height: 110,
+  topAccentBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: COLORS.primary,
   },
-  btnHomeVerdeClaro: {
-    backgroundColor: '#5EE365',
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  btnHomeAmareloClaro: {
-    backgroundColor: '#F3C767',
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
-  },
-  scrollBemVindo: {
-    flex: 1,
-    backgroundColor: '#FFF',
-  },
-  contentBemVindo: {
-    paddingHorizontal: 22,
-    paddingTop: 12,
-    paddingBottom: 24,
-  },
-  tituloSejaBemVinda: {
-    fontSize: 22,
-    fontWeight: '400',
-    color: '#111',
-    textAlign: 'center',
-    letterSpacing: 0.6,
-    marginBottom: 14,
-  },
-  maesOnlineRow: {
+  welcomeHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginBottom: 24,
   },
-  maesOnlineTexto: {
-    fontSize: 19,
-    fontWeight: '400',
-    color: '#111',
+  tituloSejaBemVinda: {
+    fontSize: 21,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  subtituloBemVinda: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    marginTop: 4,
+    lineHeight: 19,
+  },
+  maesOnlineBadge: {
+    marginTop: 12,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: COLORS.secondaryTint,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
   },
   bolinhaOnline: {
-    width: 11,
-    height: 11,
-    borderRadius: 6,
-    backgroundColor: '#000',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.success,
   },
-  maesOnlineNumero: {
-    fontSize: 19,
-    fontWeight: '400',
-    color: '#111',
+  maesOnlineTexto: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.success,
   },
-  btnAcaoAzul: {
-    backgroundColor: '#7A9FB2',
+  btnAcaoCard: {
+    borderRadius: 18,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 14,
+  },
+  btnAcaoPrimary: {
+    backgroundColor: COLORS.primary,
+  },
+  btnAcaoSecondary: {
+    backgroundColor: COLORS.secondary,
+  },
+  btnAcaoCardBranco: {
+    backgroundColor: COLORS.bgCard,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  iconeAcaoClaro: {
+    width: 46,
+    height: 46,
     borderRadius: 14,
-    paddingVertical: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
   },
-  btnAcaoVerde: {
-    backgroundColor: '#199E1F',
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
+  btnAcaoTituloClaro: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.white,
   },
-  btnAcaoOuro: {
-    backgroundColor: '#C5A55A',
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
+  btnAcaoSubClaro: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.88)',
+    marginTop: 2,
   },
-  btnAcaoTexto: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.5,
+  btnAcaoTituloEscuro: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  btnAcaoSubEscuro: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 2,
   },
 });

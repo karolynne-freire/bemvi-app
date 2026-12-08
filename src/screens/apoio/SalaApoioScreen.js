@@ -26,6 +26,7 @@ import { auth, db } from '../../../firebaseConfig';
 import { useAuth } from '../../contexts/AuthContext';
 import { MODALIDADES_APOIO } from '../../constants/bemviData';
 import { obterChatIndividualId } from '../../utils/firebaseErrors';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
   const {
@@ -39,6 +40,13 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
 
   const modalidadeAtual =
     MODALIDADES_APOIO[modalidadeApoioAtiva] || MODALIDADES_APOIO.individual;
+
+  const corModalidade =
+    modalidadeApoioAtiva === 'grupo'
+      ? COLORS.secondary
+      : modalidadeApoioAtiva === 'anonima'
+      ? COLORS.warning
+      : COLORS.primary;
 
   const [conversaAnonimaAtiva, setConversaAnonimaAtiva] = useState(
     modalidadeAtual.anonimaPorPadrao ? true : modoAnonimo
@@ -56,21 +64,18 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
     },
   ]);
 
-  const nomeExibicao = (
+  const nomeExibicao =
     nome ||
     auth.currentUser?.displayName ||
     (auth.currentUser?.email ? auth.currentUser.email.split('@')[0] : '') ||
-    'MARIA'
-  ).toUpperCase();
+    'Mãe atípica';
 
-  // Ajusta estado anônimo ao trocar de modalidade
   useEffect(() => {
     const config = MODALIDADES_APOIO[modalidadeApoioAtiva] || MODALIDADES_APOIO.individual;
     setConversaAnonimaAtiva(config.anonimaPorPadrao ? true : modoAnonimo);
     setTextoMensagemApoio('');
   }, [modalidadeApoioAtiva, modoAnonimo]);
 
-  // Mantém a seleção válida de mãe online na conversa individual
   useEffect(() => {
     setMaeSelecionadaIndividual((prev) => {
       if (prev && listaMaesOnline.some((m) => m.uid === prev.uid)) {
@@ -80,7 +85,6 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
     });
   }, [listaMaesOnline]);
 
-  // Listener do chat em grupo
   useEffect(() => {
     if (!uidLogado) {
       setMensagensGrupo([]);
@@ -113,7 +117,6 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
     return () => unsubMensagens();
   }, [uidLogado]);
 
-  // Listener da conversa individual 1-a-1
   useEffect(() => {
     const parceiraUid = maeSelecionadaIndividual?.uid;
 
@@ -280,17 +283,18 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.salaApoioContainer}
     >
-      <View style={styles.salaApoioHeader}>
-        <View
-          style={[
-            styles.badgeModalidadeSala,
-            { backgroundColor: modalidadeAtual.cor },
-          ]}
-        >
-          <Ionicons name={modalidadeAtual.icone} size={22} color="#111" />
+      <View style={[styles.salaApoioHeader, SHADOWS.card]}>
+        <View style={[styles.badgeModalidadeSala, { backgroundColor: corModalidade }]}>
+          <Ionicons name={modalidadeAtual.icone} size={22} color={COLORS.white} />
         </View>
         <View style={styles.salaApoioInfo}>
-          <Text style={styles.salaApoioTitulo}>{modalidadeAtual.titulo}</Text>
+          <Text style={styles.salaApoioTitulo}>
+            {modalidadeApoioAtiva === 'grupo'
+              ? 'Grupo de Apoio'
+              : modalidadeApoioAtiva === 'individual'
+              ? 'Conversa Individual'
+              : 'Conversa Anônima'}
+          </Text>
           <Text style={styles.salaApoioSubtitulo}>
             {modalidadeApoioAtiva === 'grupo'
               ? `${maesOnline} ${maesOnline === 1 ? 'mãe online' : 'mães online'}`
@@ -310,7 +314,7 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
           </Text>
           {listaMaesOnline.length === 0 ? (
             <Text style={styles.seletorMaesVazio}>
-              Nenhuma outra mãe online no momento. Peça para outra mãe entrar no app.
+              Nenhuma outra mãe online no momento.
             </Text>
           ) : (
             <ScrollView
@@ -349,14 +353,14 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
       <View style={styles.barraAnonimatoSala}>
         <Text style={styles.textoAnonimatoSala}>
           {conversaAnonimaAtiva || modoAnonimo
-            ? 'Enviando mensagens como: Anônima'
-            : `Enviando mensagens como: ${nomeExibicao}`}
+            ? 'Enviando como: Anônima'
+            : `Enviando como: ${nomeExibicao}`}
         </Text>
         <Switch
           value={conversaAnonimaAtiva || modoAnonimo}
           onValueChange={handleAlternarAnonimoSala}
-          trackColor={{ false: '#D1D5DB', true: '#111' }}
-          thumbColor={conversaAnonimaAtiva || modoAnonimo ? '#FFF' : '#111'}
+          trackColor={{ false: COLORS.border, true: COLORS.primary }}
+          thumbColor={COLORS.white}
         />
       </View>
 
@@ -367,7 +371,7 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
       >
         {modalidadeApoioAtiva === 'grupo' && mensagensAtuais.length === 0 ? (
           <View style={styles.bolhaMensagemOutra}>
-            <Text style={styles.autorMensagem}>Roda Bemvi</Text>
+            <Text style={styles.autorMensagem}>Roda BemVi</Text>
             <Text style={styles.textoMensagem}>
               {MODALIDADES_APOIO.grupo.mensagemInicial}
             </Text>
@@ -403,9 +407,8 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
                 <TouchableOpacity
                   onPress={() => handleExcluirMensagemApoio(msg.id)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityLabel="Excluir mensagem"
                 >
-                  <Ionicons name="trash-outline" size={15} color="#B91C1C" />
+                  <Ionicons name="trash-outline" size={14} color={COLORS.error} />
                 </TouchableOpacity>
               )}
             </View>
@@ -422,18 +425,15 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
               ? 'Escolha uma mãe online acima...'
               : 'Escreva o que você sente...'
           }
-          placeholderTextColor="#555"
+          placeholderTextColor={COLORS.textMuted}
           value={textoMensagemApoio}
           onChangeText={setTextoMensagemApoio}
         />
         <TouchableOpacity
-          style={[
-            styles.btnEnviarMensagemSala,
-            { backgroundColor: modalidadeAtual.cor },
-          ]}
+          style={[styles.btnEnviarMensagemSala, { backgroundColor: corModalidade }]}
           onPress={handleEnviarMensagemApoio}
         >
-          <Ionicons name="send" size={20} color="#111" />
+          <Ionicons name="send" size={18} color={COLORS.white} />
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -443,20 +443,20 @@ export default function SalaApoioScreen({ modalidadeApoioAtiva }) {
 const styles = StyleSheet.create({
   salaApoioContainer: {
     flex: 1,
-    backgroundColor: '#FAF7F5',
+    backgroundColor: COLORS.bgApp,
     paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
+    paddingTop: 10,
+    paddingBottom: 12,
   },
   salaApoioHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: '#FFF',
-    borderRadius: 14,
+    gap: 12,
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.border,
     marginBottom: 8,
   },
   badgeModalidadeSala: {
@@ -470,33 +470,33 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   salaApoioTitulo: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#111',
+    color: COLORS.textPrimary,
   },
   salaApoioSubtitulo: {
     fontSize: 12,
-    color: '#4B5563',
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   seletorMaesBox: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.border,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     marginBottom: 8,
   },
   seletorMaesTitulo: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#3E5C5B',
+    color: COLORS.textPrimary,
     marginBottom: 6,
   },
   seletorMaesVazio: {
     fontSize: 12,
-    color: '#6B7280',
+    color: COLORS.textMuted,
   },
   listaMaesChips: {
     flexDirection: 'row',
@@ -508,36 +508,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 18,
-    backgroundColor: '#F3F4F6',
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: COLORS.bgSoft,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: COLORS.border,
   },
   chipMaeOnlineAtiva: {
-    backgroundColor: '#7A9FB2',
-    borderColor: '#3E5C5B',
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   pontoOnlineVerde: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#16A34A',
+    backgroundColor: COLORS.success,
   },
   textoChipMaeOnline: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#111',
+    color: COLORS.textPrimary,
   },
   textoChipMaeOnlineAtiva: {
-    fontWeight: '700',
-    color: '#111',
+    color: COLORS.white,
   },
   barraAnonimatoSala: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#EFECE2',
+    backgroundColor: COLORS.bgSoft,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -546,7 +545,7 @@ const styles = StyleSheet.create({
   textoAnonimatoSala: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#3E5C5B',
+    color: COLORS.textSecondary,
     flex: 1,
   },
   listaMensagensSala: {
@@ -557,38 +556,40 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   bolhaMensagem: {
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
     maxWidth: '86%',
   },
   bolhaMensagemMinha: {
     alignSelf: 'flex-end',
-    backgroundColor: '#DCFCE7',
+    backgroundColor: COLORS.primaryTint,
+    borderWidth: 1,
+    borderColor: COLORS.accent,
     minWidth: 130,
   },
   bolhaMensagemOutra: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgCard,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.border,
   },
   cabecalhoMensagemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   autorMensagem: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#3E5C5B',
+    color: COLORS.primary,
   },
   textoMensagem: {
     fontSize: 13,
-    color: '#111',
-    lineHeight: 18,
+    color: COLORS.textPrimary,
+    lineHeight: 19,
   },
   linhaEnvioMensagem: {
     flexDirection: 'row',
@@ -598,14 +599,14 @@ const styles = StyleSheet.create({
   },
   inputMensagemSala: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgCard,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: COLORS.border,
     borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 11,
     fontSize: 14,
-    color: '#111',
+    color: COLORS.textPrimary,
   },
   btnEnviarMensagemSala: {
     width: 44,

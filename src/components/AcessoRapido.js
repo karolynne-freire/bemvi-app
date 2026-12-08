@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { MENSAGENS_RESPIRO, TOPICOS_GUIAS } from '../constants/bemviData';
+import { COLORS, SHADOWS } from '../theme/bemviTheme';
 
 export default function AcessoRapido({ onAbrirMapa }) {
   const [atalhoRapidoAtivo, setAtalhoRapidoAtivo] = useState(null);
@@ -9,11 +10,12 @@ export default function AcessoRapido({ onAbrirMapa }) {
 
   return (
     <View style={styles.acessoRapidoBox}>
-      <Text style={styles.acessoRapidoTitulo}>ACESSO RÁPIDO</Text>
+      <Text style={styles.acessoRapidoTitulo}>Acesso rápido</Text>
       <View style={styles.acessoRapidoGrid}>
         <TouchableOpacity
           style={[
             styles.quadradoAcessoRapido,
+            SHADOWS.card,
             atalhoRapidoAtivo === 'guias' && styles.quadradoAcessoRapidoAtivo,
           ]}
           onPress={() =>
@@ -21,13 +23,16 @@ export default function AcessoRapido({ onAbrirMapa }) {
           }
           activeOpacity={0.85}
         >
-          <Ionicons name="book-outline" size={26} color="#111" />
-          <Text style={styles.textoAcessoRapido}>GUIAS</Text>
+          <View style={styles.iconeBadge}>
+            <Ionicons name="book-outline" size={22} color={COLORS.primary} />
+          </View>
+          <Text style={styles.textoAcessoRapido}>Guias</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[
             styles.quadradoAcessoRapido,
+            SHADOWS.card,
             atalhoRapidoAtivo === 'respiro' && styles.quadradoAcessoRapidoAtivo,
           ]}
           onPress={() => {
@@ -36,29 +41,33 @@ export default function AcessoRapido({ onAbrirMapa }) {
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="leaf-outline" size={26} color="#111" />
-          <Text style={styles.textoAcessoRapido}>RESPIRO</Text>
+          <View style={[styles.iconeBadge, { backgroundColor: COLORS.secondaryTint }]}>
+            <Ionicons name="leaf-outline" size={22} color={COLORS.secondary} />
+          </View>
+          <Text style={styles.textoAcessoRapido}>Respiro</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.quadradoAcessoRapido}
+          style={[styles.quadradoAcessoRapido, SHADOWS.card]}
           onPress={() => {
             setAtalhoRapidoAtivo(null);
             onAbrirMapa();
           }}
           activeOpacity={0.85}
         >
-          <Ionicons name="location-outline" size={26} color="#111" />
-          <Text style={styles.textoAcessoRapido}>LOCAIS</Text>
+          <View style={[styles.iconeBadge, { backgroundColor: COLORS.warningTint }]}>
+            <Ionicons name="location-outline" size={22} color={COLORS.warning} />
+          </View>
+          <Text style={styles.textoAcessoRapido}>Locais</Text>
         </TouchableOpacity>
       </View>
 
       {atalhoRapidoAtivo === 'guias' && (
-        <View style={styles.painelAtalhoRapido}>
+        <View style={[styles.painelAtalhoRapido, SHADOWS.card]}>
           <View style={styles.cabecalhoPainelAtalho}>
-            <Text style={styles.tituloPainelAtalho}>DIREITOS E GUIAS RÁPIDOS</Text>
+            <Text style={styles.tituloPainelAtalho}>Direitos e guias rápidos</Text>
             <TouchableOpacity onPress={() => setAtalhoRapidoAtivo(null)}>
-              <Ionicons name="close" size={20} color="#111" />
+              <Ionicons name="close" size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
           {TOPICOS_GUIAS.map((item) => (
@@ -71,11 +80,11 @@ export default function AcessoRapido({ onAbrirMapa }) {
       )}
 
       {atalhoRapidoAtivo === 'respiro' && (
-        <View style={styles.painelAtalhoRapido}>
+        <View style={[styles.painelAtalhoRapido, SHADOWS.card]}>
           <View style={styles.cabecalhoPainelAtalho}>
-            <Text style={styles.tituloPainelAtalho}>PAUSA E CALMA RÁPIDA</Text>
+            <Text style={styles.tituloPainelAtalho}>Pausa e calma rápida</Text>
             <TouchableOpacity onPress={() => setAtalhoRapidoAtivo(null)}>
-              <Ionicons name="close" size={20} color="#111" />
+              <Ionicons name="close" size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
           <Text style={styles.textoMensagemRespiro}>
@@ -87,7 +96,7 @@ export default function AcessoRapido({ onAbrirMapa }) {
               setIndiceMensagemRespiro((prev) => (prev + 1) % MENSAGENS_RESPIRO.length)
             }
           >
-            <Text style={styles.textoBtnRespiro}>OUTRA MENSAGEM DE APOIO</Text>
+            <Text style={styles.textoBtnRespiro}>Outra mensagem de apoio</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -100,10 +109,9 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   acessoRapidoTitulo: {
-    fontSize: 13,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
     marginBottom: 12,
   },
   acessoRapidoGrid: {
@@ -114,31 +122,40 @@ const styles = StyleSheet.create({
   quadradoAcessoRapido: {
     flex: 1,
     aspectRatio: 1,
-    backgroundColor: '#D9D9D9',
-    borderRadius: 14,
+    backgroundColor: COLORS.bgCard,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
     padding: 8,
   },
   quadradoAcessoRapidoAtivo: {
-    borderWidth: 2,
-    borderColor: '#3E5C5B',
-    backgroundColor: '#E5E7EB',
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.bgSoft,
+  },
+  iconeBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: COLORS.primaryTint,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textoAcessoRapido: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#111',
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
   },
   painelAtalhoRapido: {
-    marginTop: 12,
-    backgroundColor: '#F7F5EE',
+    marginTop: 14,
+    backgroundColor: COLORS.bgCard,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
-    borderRadius: 14,
-    padding: 14,
+    borderColor: COLORS.border,
+    borderRadius: 18,
+    padding: 16,
     gap: 10,
   },
   cabecalhoPainelAtalho: {
@@ -147,45 +164,42 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   tituloPainelAtalho: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#3E5C5B',
-    letterSpacing: 0.4,
+    color: COLORS.primary,
   },
   itemGuiaRapido: {
-    backgroundColor: '#FFF',
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    gap: 3,
+    backgroundColor: COLORS.bgSoft,
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
   },
   tituloItemGuia: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#111',
+    color: COLORS.textPrimary,
   },
   textoItemGuia: {
     fontSize: 12,
-    color: '#374151',
-    lineHeight: 17,
+    color: COLORS.textSecondary,
+    lineHeight: 18,
   },
   textoMensagemRespiro: {
     fontSize: 13,
-    color: '#111',
-    lineHeight: 19,
+    color: COLORS.textPrimary,
+    lineHeight: 20,
+    fontStyle: 'italic',
   },
   btnProximaMensagemRespiro: {
     alignSelf: 'flex-start',
-    backgroundColor: '#7A9FB2',
+    backgroundColor: COLORS.secondaryTint,
     borderRadius: 10,
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
   },
   textoBtnRespiro: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#111',
-    letterSpacing: 0.4,
+    color: COLORS.secondary,
   },
 });

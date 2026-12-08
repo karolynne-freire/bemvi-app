@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function ApoioMenuScreen({ onVoltarInicio, onSelecionarModalidade }) {
   const { cadastrouMaeAtipica } = useAuth();
@@ -12,78 +13,81 @@ export default function ApoioMenuScreen({ onVoltarInicio, onSelecionarModalidade
       contentContainerStyle={styles.contentApoio}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.topoListaProfissionais}>
+      <View style={styles.headerRow}>
         <TouchableOpacity
           onPress={() =>
             onVoltarInicio(cadastrouMaeAtipica ? 'bem_vindo_mae' : 'inicio')
           }
+          style={styles.backBtn}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityLabel="Voltar para a tela inicial"
         >
-          <Ionicons name="arrow-back" size={26} color="#111" />
+          <Ionicons name="arrow-back" size={22} color={COLORS.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.tituloListaProfissionais}>APOIO</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.tituloSecao}>Rede de Apoio</Text>
+          <Text style={styles.subtituloSecao}>
+            Como você gostaria de receber acolhimento agora?
+          </Text>
+        </View>
       </View>
 
-      <Text style={styles.perguntaApoio}>Como você quer receber apoio agora?</Text>
-      <Text style={styles.subtituloApoio}>
-        Escolha a opção que faz mais sentido para você.
-      </Text>
-
       <TouchableOpacity
-        style={[styles.cartaoApoio, styles.cartaoApoioAzul]}
+        style={[styles.cartaoApoio, SHADOWS.card]}
         onPress={() => onSelecionarModalidade('individual')}
         activeOpacity={0.85}
       >
-        <View style={styles.iconeQuadradoApoio}>
-          <Ionicons name="chatbubble-outline" size={32} color="#111" />
+        <View style={[styles.iconeQuadradoApoio, { backgroundColor: COLORS.primaryTint }]}>
+          <Ionicons name="chatbubble-ellipses-outline" size={28} color={COLORS.primary} />
         </View>
         <View style={styles.textosCartaoApoio}>
-          <Text style={styles.tituloCartaoApoio}>CONVERSA INDIVIDUAL</Text>
+          <Text style={styles.tituloCartaoApoio}>Conversa Individual</Text>
           <Text style={styles.descricaoCartaoApoio}>
-            Converse com uma mãe acolhedora.
+            Converse reservadamente 1-a-1 com uma mãe online.
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={22} color="#111" />
+        <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} />
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.cartaoApoio, styles.cartaoApoioVerde]}
+        style={[styles.cartaoApoio, SHADOWS.card]}
         onPress={() => onSelecionarModalidade('grupo')}
         activeOpacity={0.85}
       >
-        <View style={styles.iconeQuadradoApoio}>
-          <Ionicons name="people-outline" size={32} color="#111" />
+        <View style={[styles.iconeQuadradoApoio, { backgroundColor: COLORS.secondaryTint }]}>
+          <Ionicons name="people-outline" size={28} color={COLORS.secondary} />
         </View>
         <View style={styles.textosCartaoApoio}>
-          <Text style={styles.tituloCartaoApoio}>GRUPO DE APOIO</Text>
+          <Text style={styles.tituloCartaoApoio}>Grupo de Apoio</Text>
           <Text style={styles.descricaoCartaoApoio}>
-            Participe de uma roda com outras mães.
+            Participe de uma roda acolhedora com outras mães.
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={22} color="#111" />
+        <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} />
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.cartaoApoio, styles.cartaoApoioDourado]}
+        style={[styles.cartaoApoio, SHADOWS.card]}
         onPress={() => onSelecionarModalidade('anonima')}
         activeOpacity={0.85}
       >
-        <View style={styles.iconeQuadradoApoio}>
-          <Ionicons name="close-circle-outline" size={32} color="#111" />
+        <View style={[styles.iconeQuadradoApoio, { backgroundColor: COLORS.warningTint }]}>
+          <Ionicons name="shield-checkmark-outline" size={28} color={COLORS.warning} />
         </View>
         <View style={styles.textosCartaoApoio}>
-          <Text style={styles.tituloCartaoApoio}>CONVERSA ANÔNIMA</Text>
+          <Text style={styles.tituloCartaoApoio}>Conversa Anônima</Text>
           <Text style={styles.descricaoCartaoApoio}>
-            Converse sem mostrar o seu nome.
+            Desabafe com sua identidade totalmente protegida.
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={22} color="#111" />
+        <Ionicons name="chevron-forward" size={20} color={COLORS.textSecondary} />
       </TouchableOpacity>
 
-      <Text style={styles.rodapeApoio}>
-        {'Você não precisa passar por isso sozinha.\nEstamos aqui para ouvir.'}
-      </Text>
+      <View style={styles.rodapeCard}>
+        <Ionicons name="heart" size={16} color={COLORS.primary} />
+        <Text style={styles.rodapeApoio}>
+          Você não precisa passar por isso sozinha. Aqui ninguém julga e todas entendem.
+        </Text>
+      </View>
     </ScrollView>
   );
 }
@@ -91,64 +95,54 @@ export default function ApoioMenuScreen({ onVoltarInicio, onSelecionarModalidade
 const styles = StyleSheet.create({
   scrollApoio: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
   },
   contentApoio: {
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 24,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 28,
   },
-  topoListaProfissionais: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 14,
+    gap: 12,
+    marginBottom: 18,
   },
-  tituloListaProfissionais: {
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: COLORS.bgCard,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tituloSecao: {
     fontSize: 20,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
   },
-  perguntaApoio: {
-    fontSize: 17,
-    fontWeight: '400',
-    color: '#111',
-    textAlign: 'center',
-    lineHeight: 23,
-    paddingHorizontal: 14,
-    marginBottom: 6,
-  },
-  subtituloApoio: {
+  subtituloSecao: {
     fontSize: 12,
-    fontWeight: '400',
-    color: '#4B5563',
-    textAlign: 'center',
-    marginBottom: 20,
+    color: COLORS.textSecondary,
+    marginTop: 2,
   },
   cartaoApoio: {
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    backgroundColor: COLORS.bgCard,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 18,
+    padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     marginBottom: 14,
   },
-  cartaoApoioAzul: {
-    backgroundColor: '#7A9FB2',
-  },
-  cartaoApoioVerde: {
-    backgroundColor: '#199E1F',
-  },
-  cartaoApoioDourado: {
-    backgroundColor: '#C5A55A',
-  },
   iconeQuadradoApoio: {
-    width: 60,
-    height: 60,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
+    width: 54,
+    height: 54,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -157,23 +151,29 @@ const styles = StyleSheet.create({
   },
   tituloCartaoApoio: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.4,
-    marginBottom: 2,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: 3,
   },
   descricaoCartaoApoio: {
     fontSize: 12,
-    fontWeight: '400',
-    color: '#111',
-    lineHeight: 16,
+    color: COLORS.textSecondary,
+    lineHeight: 17,
+  },
+  rodapeCard: {
+    marginTop: 8,
+    backgroundColor: COLORS.primaryTint,
+    borderRadius: 14,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   rodapeApoio: {
+    flex: 1,
     fontSize: 12,
-    fontWeight: '400',
-    color: '#4B5563',
-    textAlign: 'center',
-    lineHeight: 17,
-    marginTop: 10,
+    color: COLORS.primary,
+    fontWeight: '600',
+    lineHeight: 18,
   },
 });
