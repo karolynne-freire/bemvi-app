@@ -13,7 +13,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { doc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../../../firebaseConfig';
-import { COR_CORACAO_VERMELHO, DESTAQUES_AVALIACAO } from '../../constants/bemviData';
+import { DESTAQUES_AVALIACAO } from '../../constants/bemviData';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function AvaliarProfissionalScreen({
   profissionalAvaliado,
@@ -30,9 +31,9 @@ export default function AvaliarProfissionalScreen({
 
   const alvo = profissionalAvaliado || {
     id: 'avaliacao-preview',
-    nome: 'DRA ANA PAULA',
-    especialidade: 'PSICÓLOGA',
-    cidade: 'RECIFE-PE',
+    nome: 'Dra. Ana Paula',
+    especialidade: 'Psicóloga',
+    cidade: 'Recife - PE',
     neurodivergencias: ['TEA'],
     sobre: 'Atendimento acolhedor com experiência em TEA e Desenvolvimento Infantil',
     coracoes: 5,
@@ -44,6 +45,15 @@ export default function AvaliarProfissionalScreen({
     : Array.isArray(alvo.tags)
     ? alvo.tags
     : [];
+
+  const iniciais = (alvo.nome || 'PR')
+    .replace(/^(dra?\.?\s+)/i, '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
 
   const alternarDestaque = (tag) => {
     setDestaquesAvaliacao((prev) =>
@@ -99,122 +109,116 @@ export default function AvaliarProfissionalScreen({
     >
       <ScrollView
         style={styles.scrollProfissionais}
-        contentContainerStyle={styles.contentAvaliarProfissional}
+        contentContainerStyle={styles.contentAvaliar}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerVoltarProfissional}>
+        <View style={styles.headerRow}>
           <TouchableOpacity
             onPress={onVoltarFormulario}
+            style={styles.backBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="arrow-back" size={26} color="#111" />
+            <Ionicons name="arrow-back" size={22} color={COLORS.textPrimary} />
           </TouchableOpacity>
-          <Text style={styles.tituloAvaliarProfissional}>AVALIAR PROFISSIONAL</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.tituloSecao}>Avaliar Profissional</Text>
+            <Text style={styles.subtituloSecao}>
+              Sua experiência ajuda outras mães a encontrarem acolhimento.
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.cartaoResumoAvaliacao}>
-          <View style={styles.iconeProfissionalEsquerda}>
-            <Ionicons name="person" size={54} color="#000" />
-            <View style={styles.badgeFolhaProfissional} />
+        {/* Resumo do profissional */}
+        <View style={[styles.cartaoResumo, SHADOWS.card]}>
+          <View style={styles.avatarIniciais}>
+            <Text style={styles.avatarIniciaisTexto}>{iniciais || 'PR'}</Text>
           </View>
-          <View style={styles.infoResumoAvaliacao}>
-            <Text style={styles.textoResumoAvaliacao}>
-              {(alvo.nome || '').toUpperCase()}
-            </Text>
-            <Text style={styles.textoResumoAvaliacao}>
-              {(alvo.especialidade || '').toUpperCase()} ·{' '}
-              {(alvo.cidade || '').toUpperCase()}
+          <View style={{ flex: 1 }}>
+            <Text style={styles.resumoNome}>{alvo.nome}</Text>
+            <Text style={styles.resumoEspecialidade}>
+              {alvo.especialidade} • {alvo.cidade}
             </Text>
             {neurosAlvo.length > 0 && (
-              <Text style={styles.textoResumoAvaliacao}>
-                {neurosAlvo.join(', ').toUpperCase()}
-              </Text>
+              <Text style={styles.resumoTags}>{neurosAlvo.join(', ')}</Text>
             )}
-            <Text style={styles.textoResumoAvaliacao}>
-              {(
-                (Array.isArray(alvo.relatos) && alvo.relatos[0]) ||
-                'ACOLHEDORA'
-              ).toUpperCase()}
-            </Text>
           </View>
         </View>
 
-        <Text style={styles.tituloExperienciaAvaliacao}>COMO FOI SUA EXPERIÊNCIA?</Text>
-        <Text style={styles.subtituloCoracoesAvaliacao}>
-          TOQUE NOS CORAÇÕES PARA AVALIAR
-        </Text>
+        {/* Card de avaliação */}
+        <View style={[styles.cardForm, SHADOWS.card]}>
+          <Text style={styles.labelSecao}>Como foi sua experiência?</Text>
+          <Text style={styles.ajudaTexto}>Toque nos corações para avaliar</Text>
 
-        <View style={styles.linhaCoracoesAvaliacao}>
-          {[1, 2, 3, 4, 5].map((nivel) => {
-            const ativo = nivel <= coracoesAvaliacao;
-            return (
-              <TouchableOpacity
-                key={nivel}
-                onPress={() => setCoracoesAvaliacao(nivel)}
-                hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                accessibilityLabel={`Avaliar com ${nivel} ${
-                  nivel === 1 ? 'coração' : 'corações'
-                }`}
-              >
-                <Ionicons
-                  name={ativo ? 'heart' : 'heart-outline'}
-                  size={40}
-                  color={ativo ? COR_CORACAO_VERMELHO : '#9CA3AF'}
-                />
-              </TouchableOpacity>
-            );
-          })}
+          <View style={styles.linhaCoracoes}>
+            {[1, 2, 3, 4, 5].map((nivel) => {
+              const ativo = nivel <= coracoesAvaliacao;
+              return (
+                <TouchableOpacity
+                  key={nivel}
+                  onPress={() => setCoracoesAvaliacao(nivel)}
+                  hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                >
+                  <Ionicons
+                    name={ativo ? 'heart' : 'heart-outline'}
+                    size={38}
+                    color={ativo ? COLORS.heart : COLORS.border}
+                  />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <Text style={styles.labelSecao}>O que mais se destacou?</Text>
+          <View style={styles.gradeDestaques}>
+            {DESTAQUES_AVALIACAO.map((tag) => {
+              const selecionado = destaquesAvaliacao.includes(tag);
+              return (
+                <TouchableOpacity
+                  key={tag}
+                  style={[
+                    styles.pilulaDestaque,
+                    selecionado && styles.pilulaDestaqueAtiva,
+                  ]}
+                  onPress={() => alternarDestaque(tag)}
+                  activeOpacity={0.85}
+                >
+                  <Text
+                    style={[
+                      styles.textoPilulaDestaque,
+                      selecionado && styles.textoPilulaDestaqueAtivo,
+                    ]}
+                  >
+                    {tag}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <Text style={styles.labelSecao}>Seu relato complementar</Text>
+          <View style={styles.caixaRelato}>
+            <TextInput
+              style={styles.inputRelato}
+              placeholder="Conte como foi o atendimento e o que outras mães deveriam saber..."
+              placeholderTextColor={COLORS.textMuted}
+              value={relatoAvaliacao}
+              onChangeText={(texto) => setRelatoAvaliacao(texto.slice(0, 200))}
+              multiline
+              maxLength={200}
+              textAlignVertical="top"
+            />
+            <Text style={styles.contadorRelato}>{relatoAvaliacao.length}/200</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.btnConcluir}
+            onPress={handleConcluirIndicacao}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="checkmark-circle-outline" size={20} color={COLORS.white} />
+            <Text style={styles.btnConcluirTexto}>Concluir Indicação</Text>
+          </TouchableOpacity>
         </View>
-
-        <Text style={styles.tituloDestaqueAvaliacao}>O QUE MAIS SE DESTACOU?</Text>
-        <View style={styles.gradeDestaquesAvaliacao}>
-          {DESTAQUES_AVALIACAO.map((tag) => {
-            const selecionado = destaquesAvaliacao.includes(tag);
-            return (
-              <TouchableOpacity
-                key={tag}
-                style={[
-                  styles.pilulaDestaqueAvaliacao,
-                  selecionado
-                    ? styles.pilulaDestaqueAtiva
-                    : styles.pilulaDestaqueInativa,
-                ]}
-                onPress={() => alternarDestaque(tag)}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.textoPilulaDestaque}>{tag}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <Text style={styles.labelRelatoAvaliacao}>SEU RELATO</Text>
-        <View style={styles.caixaRelatoAvaliacao}>
-          <TextInput
-            style={styles.inputRelatoAvaliacao}
-            placeholder="Conte como foi o atendimento e o que outras mães deveriam saber."
-            placeholderTextColor="#222"
-            value={relatoAvaliacao}
-            onChangeText={(texto) => setRelatoAvaliacao(texto.slice(0, 200))}
-            multiline
-            maxLength={200}
-            textAlignVertical="top"
-          />
-          <Text style={styles.contadorRelatoAvaliacao}>
-            {relatoAvaliacao.length}/200
-          </Text>
-        </View>
-        <Text style={styles.ajudaRelatoAvaliacao}>
-          Seu relato ajuda outras mães a encontrarem acolhimento.
-        </Text>
-
-        <TouchableOpacity
-          style={styles.btnConcluirIndicacao}
-          onPress={handleConcluirIndicacao}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.btnConcluirIndicacaoTexto}>CONCLUIR INDICAÇÃO</Text>
-        </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -223,155 +227,167 @@ export default function AvaliarProfissionalScreen({
 const styles = StyleSheet.create({
   scrollProfissionais: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
   },
-  contentAvaliarProfissional: {
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 24,
+  contentAvaliar: {
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 30,
   },
-  headerVoltarProfissional: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
     marginBottom: 16,
   },
-  tituloAvaliarProfissional: {
-    fontSize: 18,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.4,
-  },
-  cartaoResumoAvaliacao: {
-    backgroundColor: '#D9D9D9',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 16,
-  },
-  iconeProfissionalEsquerda: {
-    width: 64,
-    height: 64,
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: COLORS.bgCard,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
   },
-  badgeFolhaProfissional: {
-    position: 'absolute',
-    right: 6,
-    top: 26,
-    width: 11,
-    height: 7,
-    borderRadius: 6,
-    backgroundColor: '#000',
-    transform: [{ rotate: '35deg' }],
+  tituloSecao: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
   },
-  infoResumoAvaliacao: {
-    flex: 1,
-  },
-  textoResumoAvaliacao: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#111',
-    lineHeight: 15,
-    letterSpacing: 0.3,
-  },
-  tituloExperienciaAvaliacao: {
+  subtituloSecao: {
     fontSize: 12,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.4,
-  },
-  subtituloCoracoesAvaliacao: {
-    fontSize: 10,
-    fontWeight: '400',
-    color: '#4B5563',
-    letterSpacing: 0.3,
+    color: COLORS.textSecondary,
     marginTop: 2,
-    marginBottom: 10,
   },
-  linhaCoracoesAvaliacao: {
+  cartaoResumo: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 6,
-    marginBottom: 16,
+    gap: 12,
+    marginBottom: 14,
   },
-  tituloDestaqueAvaliacao: {
+  avatarIniciais: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: COLORS.primaryTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarIniciaisTexto: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  resumoNome: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  resumoEspecialidade: {
     fontSize: 12,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.4,
-    marginBottom: 10,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginTop: 2,
   },
-  gradeDestaquesAvaliacao: {
+  resumoTags: {
+    fontSize: 11,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  cardForm: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 16,
+  },
+  labelSecao: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: 4,
+  },
+  ajudaTexto: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginBottom: 12,
+  },
+  linhaCoracoes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: COLORS.bgSoft,
+    borderRadius: 14,
+    paddingVertical: 12,
+    marginBottom: 18,
+  },
+  gradeDestaques: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 16,
+    gap: 8,
+    marginTop: 6,
+    marginBottom: 18,
   },
-  pilulaDestaqueAvaliacao: {
-    borderRadius: 14,
+  pilulaDestaque: {
+    borderRadius: 20,
     paddingVertical: 7,
     paddingHorizontal: 14,
+    backgroundColor: COLORS.bgSoft,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   pilulaDestaqueAtiva: {
-    backgroundColor: '#7A9FB2',
-  },
-  pilulaDestaqueInativa: {
-    backgroundColor: '#D9D9D9',
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   textoPilulaDestaque: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.4,
-  },
-  labelRelatoAvaliacao: {
     fontSize: 12,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.4,
-    marginBottom: 8,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
   },
-  caixaRelatoAvaliacao: {
-    backgroundColor: '#D9D9D9',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    minHeight: 112,
+  textoPilulaDestaqueAtivo: {
+    color: COLORS.white,
+  },
+  caixaRelato: {
+    backgroundColor: COLORS.bgApp,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    padding: 12,
+    minHeight: 110,
     justifyContent: 'space-between',
-  },
-  inputRelatoAvaliacao: {
-    fontSize: 12,
-    color: '#111',
-    minHeight: 74,
-  },
-  contadorRelatoAvaliacao: {
-    alignSelf: 'flex-end',
-    fontSize: 10,
-    color: '#111',
-    marginTop: 4,
-  },
-  ajudaRelatoAvaliacao: {
-    fontSize: 10,
-    color: '#4B5563',
     marginTop: 6,
     marginBottom: 16,
   },
-  btnConcluirIndicacao: {
-    backgroundColor: '#19D424',
-    borderRadius: 16,
-    paddingVertical: 15,
+  inputRelato: {
+    fontSize: 14,
+    color: COLORS.textPrimary,
+    minHeight: 74,
+  },
+  contadorRelato: {
+    alignSelf: 'flex-end',
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 4,
+  },
+  btnConcluir: {
+    backgroundColor: COLORS.secondary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
   },
-  btnConcluirIndicacaoTexto: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.5,
+  btnConcluirTexto: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.white,
   },
 });

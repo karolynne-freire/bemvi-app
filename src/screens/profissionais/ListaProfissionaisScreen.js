@@ -14,6 +14,7 @@ import { auth, db } from '../../../firebaseConfig';
 import { useAuth } from '../../contexts/AuthContext';
 import { FILTROS_PROFISSIONAIS } from '../../constants/bemviData';
 import ProfissionalCard from '../../components/ProfissionalCard';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function ListaProfissionaisScreen({
   profissionais,
@@ -96,25 +97,31 @@ export default function ListaProfissionaisScreen({
     return (
       <ScrollView
         style={styles.scrollProfissionais}
-        contentContainerStyle={styles.contentProfissionaisSalvos}
+        contentContainerStyle={styles.contentProfissionais}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerVoltarProfissional}>
+        <View style={styles.headerRow}>
           <TouchableOpacity
             onPress={onVoltar}
+            style={styles.backBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="arrow-back" size={26} color="#111" />
+            <Ionicons name="arrow-back" size={22} color={COLORS.textPrimary} />
           </TouchableOpacity>
-          <Text style={styles.tituloProfissionaisSalvos}>
-            {'PROFISSIONAIS\nSALVOS'}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.tituloSecao}>Especialistas Salvos</Text>
+            <Text style={styles.subtituloSecao}>
+              Profissionais recomendados pela comunidade BemVi
+            </Text>
+          </View>
         </View>
 
         {profissionais.length === 0 ? (
-          <View style={styles.cartaoVazioProfissional}>
-            <Text style={styles.textoVazioProfissional}>
-              Nenhuma indicação cadastrada ainda. Toque abaixo para adicionar.
+          <View style={[styles.cartaoVazio, SHADOWS.card]}>
+            <Ionicons name="heart-outline" size={32} color={COLORS.primary} />
+            <Text style={styles.textoVazio}>
+              Nenhuma indicação cadastrada ainda. Toque abaixo para compartilhar quem
+              acolheu sua família.
             </Text>
           </View>
         ) : (
@@ -133,13 +140,12 @@ export default function ListaProfissionaisScreen({
         )}
 
         <TouchableOpacity
-          style={styles.btnAdicionarMaisProfissional}
+          style={styles.btnPrimario}
           onPress={() => onAbrirFormulario('profissionais')}
+          activeOpacity={0.85}
         >
-          <Ionicons name="add-circle-outline" size={20} color="#111" />
-          <Text style={styles.btnAdicionarMaisProfissionalTexto}>
-            ADICIONAR PROFISSIONAL
-          </Text>
+          <Ionicons name="add-circle-outline" size={20} color={COLORS.white} />
+          <Text style={styles.btnPrimarioTexto}>Indicar Profissional</Text>
         </TouchableOpacity>
       </ScrollView>
     );
@@ -148,66 +154,101 @@ export default function ListaProfissionaisScreen({
   return (
     <ScrollView
       style={styles.scrollProfissionais}
-      contentContainerStyle={styles.contentListaProfissionais}
+      contentContainerStyle={styles.contentProfissionais}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.topoListaProfissionais}>
-        <TouchableOpacity
-          onPress={() => onVoltar(cadastrouMaeAtipica ? 'bem_vindo_mae' : 'inicio')}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons name="arrow-back" size={26} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.tituloListaProfissionais}>PROFISSIONAIS</Text>
-      </View>
-
-      <View style={styles.barraBuscaProfissionais}>
-        <Ionicons name="search" size={22} color="#111" />
-        <TextInput
-          style={styles.inputBuscaProfissionais}
-          placeholder="BUSCAR"
-          placeholderTextColor="#111"
-          value={buscaProfissional}
-          onChangeText={setBuscaProfissional}
-        />
-        {buscaProfissional.length > 0 && (
-          <TouchableOpacity onPress={() => setBuscaProfissional('')}>
-            <Ionicons name="close-circle" size={20} color="#111" />
+      {/* Cabeçalho e ação de indicar estilo Bemvi Web */}
+      <View style={[styles.bannerTopo, SHADOWS.card]}>
+        <View style={styles.headerRow}>
+          <TouchableOpacity
+            onPress={() => onVoltar(cadastrouMaeAtipica ? 'bem_vindo_mae' : 'inicio')}
+            style={styles.backBtn}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="arrow-back" size={22} color={COLORS.textPrimary} />
           </TouchableOpacity>
-        )}
+          <View style={{ flex: 1 }}>
+            <Text style={styles.tituloSecao}>Especialistas</Text>
+            <Text style={styles.subtituloSecao}>
+              Avalie e indique profissionais que já acolheram seu filho.
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.bannerAcoesRow}>
+          <TouchableOpacity
+            style={styles.btnPrimarioFlex}
+            onPress={() => onAbrirFormulario('lista_profissionais')}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="add" size={18} color={COLORS.white} />
+            <Text style={styles.btnPrimarioTexto}>Indicar Profissional</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.btnSecundario}
+            onPress={onAbrirSalvos}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="bookmark-outline" size={16} color={COLORS.primary} />
+            <Text style={styles.btnSecundarioTexto}>
+              Salvos{profissionais.length > 0 ? ` (${profissionais.length})` : ''}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <View style={styles.linhaFiltrosProfissionais}>
-        {FILTROS_PROFISSIONAIS.map((tag) => {
-          const ativo = filtroTagProfissional === tag;
-          let estiloBase = styles.filtroTea;
-          if (tag === 'TDAH') estiloBase = styles.filtroTdah;
-          if (tag === 'TOD') estiloBase = styles.filtroTod;
-
-          return (
-            <TouchableOpacity
-              key={tag}
-              style={[
-                styles.pilulaFiltroProfissional,
-                estiloBase,
-                ativo && styles.filtroProfissionalSelecionado,
-              ]}
-              onPress={() =>
-                setFiltroTagProfissional((prev) => (prev === tag ? '' : tag))
-              }
-              activeOpacity={0.85}
-            >
-              <Text style={styles.textoFiltroProfissional}>{tag}</Text>
+      {/* Caixa de Busca e Filtros Rápidos */}
+      <View style={[styles.caixaFiltro, SHADOWS.card]}>
+        <View style={styles.barraBusca}>
+          <Ionicons name="search-outline" size={20} color={COLORS.textMuted} />
+          <TextInput
+            style={styles.inputBusca}
+            placeholder="Buscar por nome, especialidade ou apoio..."
+            placeholderTextColor={COLORS.textMuted}
+            value={buscaProfissional}
+            onChangeText={setBuscaProfissional}
+          />
+          {buscaProfissional.length > 0 && (
+            <TouchableOpacity onPress={() => setBuscaProfissional('')}>
+              <Ionicons name="close-circle" size={19} color={COLORS.textMuted} />
             </TouchableOpacity>
-          );
-        })}
+          )}
+        </View>
+
+        <View style={styles.linhaFiltros}>
+          <Text style={styles.labelFiltroRapido}>Filtro rápido:</Text>
+          {FILTROS_PROFISSIONAIS.map((tag) => {
+            const ativo = filtroTagProfissional === tag;
+            return (
+              <TouchableOpacity
+                key={tag}
+                style={[styles.pilulaFiltro, ativo && styles.pilulaFiltroAtiva]}
+                onPress={() =>
+                  setFiltroTagProfissional((prev) => (prev === tag ? '' : tag))
+                }
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    styles.textoPilulaFiltro,
+                    ativo && styles.textoPilulaFiltroAtivo,
+                  ]}
+                >
+                  {tag}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
 
       {profissionaisFiltrados.length === 0 ? (
-        <View style={styles.cartaoVazioProfissional}>
-          <Text style={styles.textoVazioProfissional}>
+        <View style={[styles.cartaoVazio, SHADOWS.card]}>
+          <Ionicons name="search-outline" size={30} color={COLORS.primary} />
+          <Text style={styles.textoVazio}>
             {profissionais.length === 0
-              ? 'Nenhuma indicação cadastrada ainda. Toque em ADICIONAR INDICAÇÕES para compartilhar com a comunidade.'
+              ? 'Nenhuma indicação cadastrada ainda. Toque em "Indicar Profissional" para compartilhar com a comunidade.'
               : 'Nenhum profissional encontrado com esse filtro ou busca.'}
           </Text>
         </View>
@@ -225,26 +266,6 @@ export default function ListaProfissionaisScreen({
           />
         ))
       )}
-
-      <TouchableOpacity
-        style={styles.btnSalvosListaProfissionais}
-        onPress={onAbrirSalvos}
-        activeOpacity={0.85}
-      >
-        <Text style={styles.btnSalvosListaProfissionaisTexto}>
-          SALVOS{profissionais.length > 0 ? ` (${profissionais.length})` : ''}
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.btnAdicionarIndicacoesLista}
-        onPress={() => onAbrirFormulario('lista_profissionais')}
-        activeOpacity={0.85}
-      >
-        <Text style={styles.btnAdicionarIndicacoesListaTexto}>
-          ADICIONAR INDICAÇÕES
-        </Text>
-      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -252,153 +273,162 @@ export default function ListaProfissionaisScreen({
 const styles = StyleSheet.create({
   scrollProfissionais: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
   },
-  contentListaProfissionais: {
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 24,
-  },
-  contentProfissionaisSalvos: {
-    paddingHorizontal: 22,
+  contentProfissionais: {
+    paddingHorizontal: 18,
     paddingTop: 14,
     paddingBottom: 28,
   },
-  topoListaProfissionais: {
+  bannerTopo: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 16,
+    marginBottom: 14,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: COLORS.bgSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tituloSecao: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  subtituloSecao: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  bannerAcoesRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 14,
   },
-  tituloListaProfissionais: {
-    fontSize: 20,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
-  },
-  headerVoltarProfissional: {
+  btnPrimarioFlex: {
+    flex: 1.4,
+    backgroundColor: COLORS.primary,
+    borderRadius: 12,
+    paddingVertical: 11,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  btnPrimario: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
-    marginBottom: 16,
+    marginTop: 8,
   },
-  tituloProfissionaisSalvos: {
-    fontSize: 22,
-    fontWeight: '400',
-    color: '#111',
-    textAlign: 'center',
-    letterSpacing: 0.5,
-    lineHeight: 28,
-    marginBottom: 24,
+  btnPrimarioTexto: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.white,
+  },
+  btnSecundario: {
     flex: 1,
+    backgroundColor: COLORS.primaryTint,
+    borderRadius: 12,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
-  barraBuscaProfissionais: {
-    backgroundColor: '#7A9FB2',
-    borderRadius: 16,
-    paddingHorizontal: 14,
+  btnSecundarioTexto: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  caixaFiltro: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 14,
+    marginBottom: 16,
+    gap: 12,
+  },
+  barraBusca: {
+    backgroundColor: COLORS.bgApp,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 14,
+    gap: 8,
   },
-  inputBuscaProfissionais: {
+  inputBusca: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
+    fontSize: 14,
+    color: COLORS.textPrimary,
     paddingVertical: 0,
   },
-  linhaFiltrosProfissionais: {
+  linhaFiltros: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 20,
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  pilulaFiltroProfissional: {
-    flex: 1,
-    borderRadius: 16,
-    paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
+  labelFiltroRapido: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.textMuted,
+    textTransform: 'uppercase',
   },
-  filtroTea: {
-    backgroundColor: '#19D424',
-  },
-  filtroTdah: {
-    backgroundColor: '#D9D9D9',
-  },
-  filtroTod: {
-    backgroundColor: '#F3C767',
-  },
-  filtroProfissionalSelecionado: {
-    borderWidth: 2,
-    borderColor: '#111',
-  },
-  textoFiltroProfissional: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
-  },
-  cartaoVazioProfissional: {
-    backgroundColor: '#F7F5EE',
+  pilulaFiltro: {
+    backgroundColor: COLORS.bgSoft,
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#E2DDD0',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
+    borderColor: COLORS.border,
   },
-  textoVazioProfissional: {
+  pilulaFiltroAtiva: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  textoPilulaFiltro: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  textoPilulaFiltroAtivo: {
+    color: COLORS.white,
+  },
+  cartaoVazio: {
+    backgroundColor: COLORS.bgCard,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 18,
+    padding: 24,
+    marginBottom: 16,
+    alignItems: 'center',
+    gap: 10,
+  },
+  textoVazio: {
     fontSize: 13,
-    color: '#555',
+    color: COLORS.textSecondary,
     lineHeight: 19,
     textAlign: 'center',
-  },
-  btnSalvosListaProfissionais: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#7A9FB2',
-    borderRadius: 14,
-    paddingVertical: 11,
-    paddingHorizontal: 22,
-    marginTop: 4,
-    marginBottom: 14,
-  },
-  btnSalvosListaProfissionaisTexto: {
-    fontSize: 15,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
-  },
-  btnAdicionarIndicacoesLista: {
-    backgroundColor: '#199E1F',
-    borderRadius: 16,
-    paddingVertical: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnAdicionarIndicacoesListaTexto: {
-    fontSize: 16,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
-  },
-  btnAdicionarMaisProfissional: {
-    marginTop: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#199E1F',
-    borderRadius: 12,
-    paddingVertical: 13,
-  },
-  btnAdicionarMaisProfissionalTexto: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#111',
-    letterSpacing: 0.4,
   },
 });

@@ -13,7 +13,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { doc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../../../firebaseConfig';
 import { useAuth } from '../../contexts/AuthContext';
-import { COR_CORACAO_VERMELHO, RELATOS_PADRAO } from '../../constants/bemviData';
+import { RELATOS_PADRAO } from '../../constants/bemviData';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function DetalheProfissionalScreen({
   profissional,
@@ -40,9 +41,9 @@ export default function DetalheProfissionalScreen({
 
   const alvo = detalheAtual || {
     id: 'preview',
-    nome: 'DRA ANA PAULA',
-    especialidade: 'PSICOLOGA',
-    cidade: 'RECIFE-PE',
+    nome: 'Dra. Ana Paula',
+    especialidade: 'Psicóloga',
+    cidade: 'Recife - PE',
     neurodivergencias: ['TEA'],
     sobre: 'Atendimento acolhedor com experiência em TEA e Desenvolvimento Infantil',
     coracoes: 5,
@@ -64,7 +65,15 @@ export default function DetalheProfissionalScreen({
   );
 
   const notaCoracoesDetalhe = typeof alvo.coracoes === 'number' ? alvo.coracoes : 5;
-  const destaqueRelatoCabecalho = relatosSelecionadosDetalhe[0] || 'ACOLHEDORA';
+
+  const iniciais = (alvo.nome || 'PR')
+    .replace(/^(dra?\.?\s+)/i, '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
 
   const handleAvaliarCoracoes = async (nivel) => {
     const notaLimitada = Math.max(1, Math.min(5, nivel));
@@ -146,9 +155,7 @@ export default function DetalheProfissionalScreen({
         : '';
     const coracoesTexto = '♥'.repeat(notaCoracoesDetalhe);
 
-    const mensagem = `Indicação Bemvi:\n${(alvo.nome || '').toUpperCase()}\nEspecialidade: ${(
-      alvo.especialidade || ''
-    ).toUpperCase()}\nCidade: ${(alvo.cidade || '').toUpperCase()}${neurosTexto}\nAvaliação: ${coracoesTexto}${relatosTexto}\nSobre: ${
+    const mensagem = `Indicação BemVi:\n${alvo.nome}\nEspecialidade: ${alvo.especialidade}\nCidade: ${alvo.cidade}${neurosTexto}\nAvaliação: ${coracoesTexto}${relatosTexto}\nSobre: ${
       alvo.sobre || ''
     }`;
 
@@ -162,80 +169,82 @@ export default function DetalheProfissionalScreen({
   return (
     <ScrollView
       style={styles.scrollProfissionais}
-      contentContainerStyle={styles.contentDetalheProfissional}
+      contentContainerStyle={styles.contentDetalhe}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.topoDetalheProfissional}>
-        <View style={styles.iconeProfissionalEsquerda}>
-          <Ionicons name="person" size={62} color="#000" />
-          <View style={styles.badgeFolhaDetalhe} />
+      {/* Card Principal do Especialista */}
+      <View style={[styles.cardPerfil, SHADOWS.card]}>
+        <View style={styles.topAccentBar} />
+
+        <View style={styles.avatarGrande}>
+          <Text style={styles.avatarGrandeTexto}>{iniciais || 'PR'}</Text>
         </View>
 
-        <View style={styles.balaoDetalheProfissional}>
-          <Text style={styles.textoBalaoDetalhe}>
-            {(alvo.nome || '').toUpperCase()}
-          </Text>
-          <Text style={styles.textoBalaoDetalhe}>
-            {(alvo.especialidade || '').toUpperCase()}
-          </Text>
-          <Text style={styles.textoBalaoDetalhe}>
-            {(alvo.cidade || '').toUpperCase()}
-          </Text>
-          {neurodivergenciasDetalhe.length > 0 && (
-            <Text style={styles.textoBalaoDetalhe}>
-              {neurodivergenciasDetalhe.join(', ').toUpperCase()}
-            </Text>
-          )}
-          <Text style={styles.textoBalaoDetalhe}>
-            {destaqueRelatoCabecalho.toUpperCase()}
-          </Text>
+        <Text style={styles.nomeDetalhe}>{alvo.nome}</Text>
+        <Text style={styles.especialidadeDetalhe}>{alvo.especialidade}</Text>
 
-          <View style={styles.linhaCoracoesDetalhe}>
-            {[1, 2, 3, 4, 5].map((nivel) => (
-              <TouchableOpacity
-                key={nivel}
-                onPress={() => handleAvaliarCoracoes(nivel)}
-                hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
-              >
-                <Ionicons
-                  name={nivel <= notaCoracoesDetalhe ? 'heart' : 'heart-outline'}
-                  size={19}
-                  color={
-                    nivel <= notaCoracoesDetalhe ? COR_CORACAO_VERMELHO : '#9CA3AF'
-                  }
-                />
-              </TouchableOpacity>
-            ))}
-          </View>
+        <View style={styles.metaRow}>
+          <Ionicons name="location-outline" size={14} color={COLORS.textSecondary} />
+          <Text style={styles.metaTexto}>{alvo.cidade}</Text>
+          {neurodivergenciasDetalhe.length > 0 && (
+            <>
+              <Text style={styles.metaDot}>•</Text>
+              <Text style={styles.metaTexto}>{neurodivergenciasDetalhe.join(', ')}</Text>
+            </>
+          )}
+        </View>
+
+        <View style={styles.linhaCoracoes}>
+          {[1, 2, 3, 4, 5].map((nivel) => (
+            <TouchableOpacity
+              key={nivel}
+              onPress={() => handleAvaliarCoracoes(nivel)}
+              hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
+            >
+              <Ionicons
+                name={nivel <= notaCoracoesDetalhe ? 'heart' : 'heart-outline'}
+                size={22}
+                color={nivel <= notaCoracoesDetalhe ? COLORS.heart : COLORS.border}
+              />
+            </TouchableOpacity>
+          ))}
         </View>
       </View>
 
-      <View style={styles.blocoSobreDetalhe}>
-        <View style={styles.relatosHeaderRow}>
-          <Text style={styles.tituloSobreDetalhe}>Sobre</Text>
+      {/* Card Sobre */}
+      <View style={[styles.blocoCard, SHADOWS.card]}>
+        <View style={styles.headerBloco}>
+          <Text style={styles.tituloBloco}>Sobre o atendimento</Text>
           {(!alvo.uid || alvo.uid === uidLogado) && (
             <TouchableOpacity
               onPress={() => onCorrigirDados(alvo)}
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
-              <Text style={styles.linkAdicionarRelato}>Corrigir dados</Text>
+              <Text style={styles.linkAcao}>Corrigir dados</Text>
             </TouchableOpacity>
           )}
         </View>
-        <Text style={styles.textoSobreDetalhe}>
+        <Text style={styles.textoSobre}>
           {alvo.sobre ||
             'Atendimento acolhedor com experiência em TEA e Desenvolvimento Infantil'}
         </Text>
+        {alvo.relatoMae ? (
+          <View style={styles.relatoMaeBox}>
+            <Text style={styles.relatoMaeLabel}>Relato da mãe que indicou:</Text>
+            <Text style={styles.relatoMaeTexto}>"{alvo.relatoMae}"</Text>
+          </View>
+        ) : null}
       </View>
 
-      <View style={styles.secaoRelatosDetalhe}>
-        <View style={styles.relatosHeaderRow}>
-          <Text style={styles.tituloRelatosDetalhe}>Relatos</Text>
+      {/* Card Destaques / Relatos */}
+      <View style={[styles.blocoCard, SHADOWS.card]}>
+        <View style={styles.headerBloco}>
+          <Text style={styles.tituloBloco}>Pontos destacados pelas mães</Text>
           <TouchableOpacity
             onPress={() => setMostrarInputRelatoExtra((prev) => !prev)}
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
-            <Text style={styles.linkAdicionarRelato}>+ relato</Text>
+            <Text style={styles.linkAcao}>+ Adicionar destaque</Text>
           </TouchableOpacity>
         </View>
 
@@ -243,8 +252,8 @@ export default function DetalheProfissionalScreen({
           <View style={styles.linhaNovoRelato}>
             <TextInput
               style={styles.inputNovoRelato}
-              placeholder="Ex.: ATENCIOSA"
-              placeholderTextColor="#666"
+              placeholder="Ex.: Atenciosa, lúdica..."
+              placeholderTextColor={COLORS.textMuted}
               value={relatoExtraInput}
               onChangeText={setRelatoExtraInput}
               autoCapitalize="characters"
@@ -258,39 +267,51 @@ export default function DetalheProfissionalScreen({
           </View>
         )}
 
-        <View style={styles.pilulasRelatosColuna}>
+        <View style={styles.pilulasWrap}>
           {listaRelatosExibida.map((relato) => {
             const selecionado = relatosSelecionadosDetalhe.includes(relato);
             return (
               <TouchableOpacity
                 key={relato}
                 style={[
-                  styles.pilulaRelatoAzul,
-                  !selecionado && styles.pilulaRelatoInativa,
+                  styles.pilulaRelato,
+                  selecionado && styles.pilulaRelatoAtiva,
                 ]}
                 onPress={() => alternarRelatoDetalhe(relato)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.textoPilulaRelato}>{relato}</Text>
+                <Text
+                  style={[
+                    styles.textoPilulaRelato,
+                    selecionado && styles.textoPilulaRelatoAtivo,
+                  ]}
+                >
+                  {relato}
+                </Text>
               </TouchableOpacity>
             );
           })}
         </View>
       </View>
 
-      <View style={styles.acoesDetalheRow}>
+      {/* Botões de Ação */}
+      <View style={styles.acoesRow}>
         <TouchableOpacity
-          style={styles.btnSalvarDetalhe}
+          style={styles.btnSalvar}
           onPress={handleSalvarDetalheProfissional}
+          activeOpacity={0.85}
         >
-          <Text style={styles.btnSalvarDetalheTexto}>SALVAR</Text>
+          <Ionicons name="checkmark" size={18} color={COLORS.white} />
+          <Text style={styles.btnSalvarTexto}>Salvar</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.btnCompartilharDetalhe}
+          style={styles.btnCompartilhar}
           onPress={handleCompartilharProfissional}
+          activeOpacity={0.85}
         >
-          <Text style={styles.btnCompartilharDetalheTexto}>COMPARTILHAR</Text>
+          <Ionicons name="share-social-outline" size={18} color={COLORS.primary} />
+          <Text style={styles.btnCompartilharTexto}>Compartilhar</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -300,172 +321,215 @@ export default function DetalheProfissionalScreen({
 const styles = StyleSheet.create({
   scrollProfissionais: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
   },
-  contentDetalheProfissional: {
-    paddingHorizontal: 22,
-    paddingTop: 6,
-    paddingBottom: 24,
+  contentDetalhe: {
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 30,
   },
-  topoDetalheProfissional: {
+  cardPerfil: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 20,
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 14,
+    overflow: 'hidden',
   },
-  iconeProfissionalEsquerda: {
-    width: 64,
-    height: 64,
+  topAccentBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: COLORS.primary,
+  },
+  avatarGrande: {
+    width: 68,
+    height: 68,
+    borderRadius: 22,
+    backgroundColor: COLORS.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
+    marginBottom: 10,
   },
-  badgeFolhaDetalhe: {
-    position: 'absolute',
-    right: 4,
-    top: 28,
-    width: 12,
-    height: 8,
-    borderRadius: 6,
-    backgroundColor: '#000',
-    transform: [{ rotate: '35deg' }],
+  avatarGrandeTexto: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
-  balaoDetalheProfissional: {
-    width: '54%',
-    minWidth: 165,
-    backgroundColor: '#D9D9D9',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginTop: 4,
+  nomeDetalhe: {
+    fontSize: 19,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    textAlign: 'center',
   },
-  textoBalaoDetalhe: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#111',
-    lineHeight: 15,
-    letterSpacing: 0.3,
+  especialidadeDetalhe: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginTop: 2,
   },
-  linhaCoracoesDetalhe: {
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginTop: 8,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 5,
+    marginTop: 6,
   },
-  blocoSobreDetalhe: {
-    backgroundColor: '#D9D9D9',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    minHeight: 125,
-    marginBottom: 16,
-  },
-  tituloSobreDetalhe: {
+  metaTexto: {
     fontSize: 12,
-    fontWeight: '400',
-    color: '#111',
+    color: COLORS.textSecondary,
+  },
+  metaDot: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+  },
+  linhaCoracoes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 12,
+  },
+  blocoCard: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 16,
     marginBottom: 14,
   },
-  textoSobreDetalhe: {
-    fontSize: 12,
-    fontWeight: '400',
-    color: '#111',
-    lineHeight: 17,
-    paddingHorizontal: 14,
-  },
-  secaoRelatosDetalhe: {
-    marginBottom: 22,
-  },
-  relatosHeaderRow: {
+  headerBloco: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 10,
   },
-  tituloRelatosDetalhe: {
+  tituloBloco: {
     fontSize: 14,
-    fontWeight: '400',
-    color: '#111',
+    fontWeight: '700',
+    color: COLORS.textPrimary,
   },
-  linkAdicionarRelato: {
+  linkAcao: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#3E5C5B',
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  textoSobre: {
+    fontSize: 13,
+    color: COLORS.textPrimary,
+    lineHeight: 20,
+  },
+  relatoMaeBox: {
+    marginTop: 12,
+    backgroundColor: COLORS.bgSoft,
+    borderRadius: 12,
+    padding: 12,
+    borderLeftWidth: 3,
+    borderLeftColor: COLORS.primary,
+  },
+  relatoMaeLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginBottom: 3,
+  },
+  relatoMaeTexto: {
+    fontSize: 13,
+    fontStyle: 'italic',
+    color: COLORS.textPrimary,
+    lineHeight: 18,
   },
   linhaNovoRelato: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   inputNovoRelato: {
     flex: 1,
-    backgroundColor: '#EFECE2',
+    backgroundColor: COLORS.bgApp,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 12,
-    color: '#111',
+    fontSize: 13,
+    color: COLORS.textPrimary,
   },
   btnConfirmarRelato: {
-    backgroundColor: '#7A9FB2',
+    backgroundColor: COLORS.primary,
     borderRadius: 10,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 9,
   },
   btnConfirmarRelatoTexto: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#111',
+    color: COLORS.white,
   },
-  pilulasRelatosColuna: {
-    gap: 10,
+  pilulasWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  pilulaRelatoAzul: {
-    backgroundColor: '#7A9FB2',
-    borderRadius: 14,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    alignSelf: 'flex-start',
+  pilulaRelato: {
+    backgroundColor: COLORS.bgSoft,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 20,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
   },
-  pilulaRelatoInativa: {
-    opacity: 0.45,
+  pilulaRelatoAtiva: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   textoPilulaRelato: {
-    fontSize: 13,
-    fontWeight: '400',
-    color: '#111',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
   },
-  acoesDetalheRow: {
+  textoPilulaRelatoAtivo: {
+    color: COLORS.white,
+  },
+  acoesRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     marginTop: 4,
   },
-  btnSalvarDetalhe: {
+  btnSalvar: {
     flex: 1,
-    backgroundColor: '#199E1F',
-    borderRadius: 14,
+    backgroundColor: COLORS.primary,
+    borderRadius: 12,
     paddingVertical: 14,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
   },
-  btnSalvarDetalheTexto: {
+  btnSalvarTexto: {
     fontSize: 14,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.5,
+    fontWeight: '700',
+    color: COLORS.white,
   },
-  btnCompartilharDetalhe: {
-    flex: 1.35,
-    backgroundColor: '#C5A55A',
-    borderRadius: 14,
+  btnCompartilhar: {
+    flex: 1.2,
+    backgroundColor: COLORS.primaryTint,
+    borderRadius: 12,
     paddingVertical: 14,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
   },
-  btnCompartilharDetalheTexto: {
+  btnCompartilharTexto: {
     fontSize: 14,
-    fontWeight: '500',
-    color: '#111',
-    letterSpacing: 0.5,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
 });
