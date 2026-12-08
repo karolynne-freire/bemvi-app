@@ -17,6 +17,7 @@ import { auth } from '../../../firebaseConfig';
 import { useAuth } from '../../contexts/AuthContext';
 import { criarFilhoVazio } from '../../utils/dateUtils';
 import { mensagemErroAuth } from '../../utils/firebaseErrors';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function CadastroScreen({ onIrParaLogin, onCadastroSucesso }) {
   const {
@@ -110,106 +111,112 @@ export default function CadastroScreen({ onIrParaLogin, onCadastroSucesso }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.loginContent}>
-          <Text style={styles.loginTitle}>CADASTRO</Text>
-          <Text style={styles.loginSubtitle}>
-            Crie sua conta para fazer parte da comunidade das mães atípicas.
-          </Text>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Nome</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Digite seu nome completo"
-              placeholderTextColor="#888"
-              value={nome}
-              onChangeText={(texto) => {
-                setNome(texto);
-                if (erroCadastro) setErroCadastro('');
-              }}
-            />
+          <View style={styles.brandHeader}>
+            <Text style={styles.loginTitle}>Criar Conta</Text>
+            <Text style={styles.loginSubtitle}>
+              Faça parte da comunidade colaborativa de mães atípicas.
+            </Text>
           </View>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>E-mail</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Digite o seu e-mail"
-              placeholderTextColor="#888"
-              value={email}
-              onChangeText={(texto) => {
-                setEmail(texto);
-                if (erroCadastro) setErroCadastro('');
-              }}
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Senha</Text>
-            <View style={styles.inputSenhaWrapper}>
+          <View style={[styles.formCard, SHADOWS.card]}>
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Nome completo</Text>
               <TextInput
-                style={styles.inputSenha}
-                placeholder="Mínimo 6 caracteres"
-                placeholderTextColor="#888"
-                value={senha}
+                style={styles.input}
+                placeholder="Digite seu nome completo"
+                placeholderTextColor={COLORS.textMuted}
+                value={nome}
                 onChangeText={(texto) => {
-                  setSenha(texto);
+                  setNome(texto);
                   if (erroCadastro) setErroCadastro('');
                 }}
-                secureTextEntry={!mostrarSenha}
               />
-              <TouchableOpacity
-                style={styles.btnOlho}
-                onPress={() => setMostrarSenha(!mostrarSenha)}
-              >
-                <Ionicons
-                  name={mostrarSenha ? 'eye-outline' : 'eye-off-outline'}
-                  size={22}
-                  color="#3E5C5B"
-                />
-              </TouchableOpacity>
             </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>E-mail</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Digite o seu e-mail"
+                placeholderTextColor={COLORS.textMuted}
+                value={email}
+                onChangeText={(texto) => {
+                  setEmail(texto);
+                  if (erroCadastro) setErroCadastro('');
+                }}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Senha</Text>
+              <View style={styles.inputSenhaWrapper}>
+                <TextInput
+                  style={styles.inputSenha}
+                  placeholder="Mínimo 6 caracteres"
+                  placeholderTextColor={COLORS.textMuted}
+                  value={senha}
+                  onChangeText={(texto) => {
+                    setSenha(texto);
+                    if (erroCadastro) setErroCadastro('');
+                  }}
+                  secureTextEntry={!mostrarSenha}
+                />
+                <TouchableOpacity
+                  style={styles.btnOlho}
+                  onPress={() => setMostrarSenha(!mostrarSenha)}
+                >
+                  <Ionicons
+                    name={mostrarSenha ? 'eye-outline' : 'eye-off-outline'}
+                    size={21}
+                    color={COLORS.textSecondary}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {erroCadastro ? (
+              <View style={styles.caixaAvisoNaoCadastrado}>
+                <Text style={styles.textoAvisoNaoCadastrado}>{erroCadastro}</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setMostrarSenha(false);
+                    setErroCadastro('');
+                    onIrParaLogin();
+                  }}
+                >
+                  <Text style={styles.linkCriarContaAviso}>
+                    Ir para login com este e-mail →
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
+            <TouchableOpacity
+              style={[styles.btnLogin, enviandoAuth && styles.btnDesabilitado]}
+              onPress={handleRegister}
+              disabled={enviandoAuth}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.btnLoginText}>
+                {enviandoAuth ? 'Cadastrando...' : 'Cadastrar e adicionar filhos'}
+              </Text>
+            </TouchableOpacity>
           </View>
 
-          {erroCadastro ? (
-            <View style={styles.caixaAvisoNaoCadastrado}>
-              <Text style={styles.textoAvisoNaoCadastrado}>{erroCadastro}</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  setMostrarSenha(false);
-                  setErroCadastro('');
-                  onIrParaLogin();
-                }}
-              >
-                <Text style={styles.linkCriarContaAviso}>
-                  Ir para login com este e-mail →
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
+          <Text style={styles.textoPergunta}>Já tem cadastro?</Text>
 
           <TouchableOpacity
-            style={[styles.btnLogin, enviandoAuth && styles.btnDesabilitado]}
-            onPress={handleRegister}
-            disabled={enviandoAuth}
-          >
-            <Text style={styles.btnLoginText}>
-              {enviandoAuth ? 'CADASTRANDO...' : 'CADASTRAR E ADICIONAR FILHOS'}
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.textoPergunta}>JÁ TEM CADASTRO?</Text>
-
-          <TouchableOpacity
-            style={styles.btnVerdeDestaque}
+            style={styles.btnSecundarioDestaque}
             onPress={() => {
               setMostrarSenha(false);
               setErroCadastro('');
               onIrParaLogin();
             }}
+            activeOpacity={0.85}
           >
-            <Text style={styles.btnVerdeDestaqueText}>REALIZE LOGIN AQUI!</Text>
+            <Text style={styles.btnSecundarioDestaqueText}>Realizar login aqui</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -222,123 +229,131 @@ export default function CadastroScreen({ onIrParaLogin, onCadastroSucesso }) {
 const styles = StyleSheet.create({
   containerLogin: {
     flex: 1,
-    backgroundColor: '#F5F5DC',
+    backgroundColor: COLORS.bgApp,
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 22,
   },
   scrollCadastro: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingVertical: 40,
+    paddingVertical: 36,
   },
   loginContent: {
     width: '100%',
     maxWidth: 420,
     alignSelf: 'center',
   },
+  brandHeader: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
   loginTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#3E5C5B',
-    marginBottom: 8,
+    fontSize: 26,
+    fontWeight: '800',
+    color: COLORS.textPrimary,
   },
   loginSubtitle: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 20,
-    lineHeight: 20,
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  formCard: {
+    backgroundColor: COLORS.bgCard,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 18,
   },
   inputContainer: {
     marginBottom: 14,
     width: '100%',
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#3E5C5B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
+    borderColor: COLORS.border,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 15,
-    color: '#333',
+    fontSize: 14,
+    color: COLORS.textPrimary,
   },
   inputSenhaWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
+    borderColor: COLORS.border,
     borderRadius: 12,
   },
   inputSenha: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#333',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 14,
+    color: COLORS.textPrimary,
   },
   btnOlho: {
     paddingHorizontal: 14,
   },
   caixaAvisoNaoCadastrado: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: COLORS.errorTint,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: COLORS.error,
     borderRadius: 12,
     padding: 12,
     marginBottom: 14,
     gap: 6,
   },
   textoAvisoNaoCadastrado: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#991B1B',
+    color: COLORS.error,
   },
   linkCriarContaAviso: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#2E7D32',
+    color: COLORS.primary,
   },
   btnLogin: {
-    backgroundColor: '#3E5C5B',
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
-    paddingVertical: 16,
+    paddingVertical: 14,
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 4,
   },
   btnDesabilitado: {
     opacity: 0.65,
   },
   btnLoginText: {
-    color: '#FFF',
-    fontWeight: 'bold',
-    fontSize: 15,
-    letterSpacing: 0.8,
+    color: COLORS.white,
+    fontWeight: '700',
+    fontSize: 14,
   },
   textoPergunta: {
     textAlign: 'center',
-    color: '#3E5C5B',
+    color: COLORS.textSecondary,
     fontSize: 13,
     fontWeight: '600',
-    marginTop: 22,
+    marginTop: 20,
     marginBottom: 8,
   },
-  btnVerdeDestaque: {
-    backgroundColor: '#2E7D32',
+  btnSecundarioDestaque: {
+    backgroundColor: COLORS.secondary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
   },
-  btnVerdeDestaqueText: {
-    color: '#FFF',
-    fontWeight: 'bold',
+  btnSecundarioDestaqueText: {
+    color: COLORS.white,
+    fontWeight: '700',
     fontSize: 14,
-    letterSpacing: 0.5,
   },
 });

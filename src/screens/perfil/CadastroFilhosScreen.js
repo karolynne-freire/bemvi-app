@@ -20,6 +20,7 @@ import {
   formatarDataBR,
   validarDataNascimentoBR,
 } from '../../utils/dateUtils';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function CadastroFilhosScreen({
   editandoFilhosPeloPerfil,
@@ -150,14 +151,14 @@ export default function CadastroFilhosScreen({
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.loginContent}>
-            <Text style={styles.loginTitle}>SEUS FILHOS</Text>
+            <Text style={styles.loginTitle}>Seus Filhos</Text>
             <Text style={styles.loginSubtitle}>
               {nome ? `${nome.trim()}, adicione` : 'Adicione'} quantos filhos precisar, com
-              data de nascimento, idade e dificuldades/neurodivergências.
+              data de nascimento, idade e neurodivergências.
             </Text>
 
             {filhos.map((filho, index) => (
-              <View key={filho.id} style={styles.cardFilho}>
+              <View key={filho.id} style={[styles.cardFilho, SHADOWS.card]}>
                 <View style={styles.cardFilhoHeader}>
                   <Text style={styles.cardFilhoTitulo}>Filho(a) {index + 1}</Text>
                   {filhos.length > 1 && (
@@ -165,7 +166,7 @@ export default function CadastroFilhosScreen({
                       onPress={() => removerFilho(filho.id)}
                       style={styles.btnRemoverFilho}
                     >
-                      <Ionicons name="trash-outline" size={18} color="#B91C1C" />
+                      <Ionicons name="trash-outline" size={16} color={COLORS.error} />
                       <Text style={styles.textoRemoverFilho}>Remover</Text>
                     </TouchableOpacity>
                   )}
@@ -176,7 +177,7 @@ export default function CadastroFilhosScreen({
                   <TextInput
                     style={styles.input}
                     placeholder="Ex.: Lucas"
-                    placeholderTextColor="#888"
+                    placeholderTextColor={COLORS.textMuted}
                     value={filho.nome}
                     onChangeText={(texto) => atualizarCampoFilho(filho.id, 'nome', texto)}
                   />
@@ -191,7 +192,7 @@ export default function CadastroFilhosScreen({
                         filho.erroDataNascimento ? styles.inputErroBorda : null,
                       ]}
                       placeholder="DD/MM/AAAA"
-                      placeholderTextColor="#888"
+                      placeholderTextColor={COLORS.textMuted}
                       value={filho.dataNascimento}
                       onChangeText={(texto) =>
                         atualizarCampoFilho(filho.id, 'dataNascimento', texto)
@@ -209,7 +210,7 @@ export default function CadastroFilhosScreen({
                     <TextInput
                       style={styles.input}
                       placeholder="Ex.: 7 anos"
-                      placeholderTextColor="#888"
+                      placeholderTextColor={COLORS.textMuted}
                       value={filho.idade}
                       onChangeText={(texto) => atualizarCampoFilho(filho.id, 'idade', texto)}
                     />
@@ -241,7 +242,7 @@ export default function CadastroFilhosScreen({
                   <TextInput
                     style={styles.input}
                     placeholder="Ex.: Dislexia, seletividade alimentar, fala..."
-                    placeholderTextColor="#888"
+                    placeholderTextColor={COLORS.textMuted}
                     value={filho.outraDificuldade}
                     onChangeText={(texto) =>
                       atualizarCampoFilho(filho.id, 'outraDificuldade', texto)
@@ -252,12 +253,12 @@ export default function CadastroFilhosScreen({
             ))}
 
             <TouchableOpacity style={styles.btnAdicionarFilho} onPress={adicionarFilho}>
-              <Ionicons name="add-circle-outline" size={22} color="#2E7D32" />
-              <Text style={styles.btnAdicionarFilhoTexto}>ADICIONAR OUTRO FILHO</Text>
+              <Ionicons name="add-circle-outline" size={20} color={COLORS.primary} />
+              <Text style={styles.btnAdicionarFilhoTexto}>Adicionar outro filho</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.btnLogin} onPress={handleSalvarFilhos}>
-              <Text style={styles.btnLoginText}>SALVAR E CONTINUAR</Text>
+              <Text style={styles.btnLoginText}>Salvar e continuar</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -287,7 +288,7 @@ export default function CadastroFilhosScreen({
 const styles = StyleSheet.create({
   containerFilhos: {
     flex: 1,
-    backgroundColor: '#F5F5DC',
+    backgroundColor: COLORS.bgApp,
     paddingHorizontal: 20,
   },
   scrollFilhos: {
@@ -301,22 +302,22 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   loginTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#3E5C5B',
-    marginBottom: 8,
+    fontSize: 24,
+    fontWeight: '800',
+    color: COLORS.textPrimary,
+    marginBottom: 6,
   },
   loginSubtitle: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: 13,
+    color: COLORS.textSecondary,
     marginBottom: 20,
     lineHeight: 20,
   },
   cardFilho: {
-    backgroundColor: '#EFECE2',
+    backgroundColor: COLORS.bgCard,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
-    borderRadius: 14,
+    borderColor: COLORS.border,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 16,
   },
@@ -327,9 +328,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardFilhoTitulo: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#3E5C5B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
   btnRemoverFilho: {
     flexDirection: 'row',
@@ -339,8 +340,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   textoRemoverFilho: {
-    fontSize: 13,
-    color: '#B91C1C',
+    fontSize: 12,
+    color: COLORS.error,
     fontWeight: '600',
   },
   linhaDataIdade: {
@@ -358,28 +359,28 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#3E5C5B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
+    borderColor: COLORS.border,
     borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#333',
+    paddingVertical: 11,
+    fontSize: 14,
+    color: COLORS.textPrimary,
   },
   inputErroBorda: {
-    borderColor: '#B91C1C',
-    backgroundColor: '#FEF2F2',
+    borderColor: COLORS.error,
+    backgroundColor: COLORS.errorTint,
   },
   textoErroCampo: {
     fontSize: 12,
-    color: '#B91C1C',
+    color: COLORS.error,
     fontWeight: '600',
     marginTop: 4,
   },
@@ -391,67 +392,62 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginTop: 4,
+    marginTop: 2,
   },
   chip: {
-    paddingVertical: 8,
+    paddingVertical: 7,
     paddingHorizontal: 14,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#3E5C5B',
-    backgroundColor: '#FFF',
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.bgSoft,
   },
   chipAtivo: {
-    backgroundColor: '#2E7D32',
-    borderColor: '#2E7D32',
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   chipTexto: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#3E5C5B',
+    color: COLORS.textSecondary,
   },
   chipTextoAtivo: {
-    color: '#FFF',
+    color: COLORS.white,
   },
   btnAdicionarFilho: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderWidth: 1.5,
-    borderColor: '#2E7D32',
     borderRadius: 12,
     paddingVertical: 13,
-    backgroundColor: '#FFF',
-    marginBottom: 10,
+    backgroundColor: COLORS.primaryTint,
+    marginBottom: 12,
   },
   btnAdicionarFilhoTexto: {
-    color: '#2E7D32',
-    fontWeight: 'bold',
+    color: COLORS.primary,
+    fontWeight: '700',
     fontSize: 14,
-    letterSpacing: 0.4,
   },
   btnLogin: {
-    backgroundColor: '#3E5C5B',
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
-    paddingVertical: 16,
+    paddingVertical: 15,
     alignItems: 'center',
-    marginTop: 6,
   },
   btnLoginText: {
-    color: '#FFF',
-    fontWeight: 'bold',
+    color: COLORS.white,
+    fontWeight: '700',
     fontSize: 15,
-    letterSpacing: 0.8,
   },
   btnVoltar: {
-    marginTop: 18,
+    marginTop: 16,
     alignItems: 'center',
     paddingVertical: 8,
   },
   btnVoltarText: {
-    color: '#3E5C5B',
-    fontSize: 15,
+    color: COLORS.textSecondary,
+    fontSize: 14,
     fontWeight: '600',
   },
 });

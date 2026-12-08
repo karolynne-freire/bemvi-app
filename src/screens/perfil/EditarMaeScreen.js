@@ -16,6 +16,7 @@ import { updateProfile, updateEmail } from 'firebase/auth';
 import { auth } from '../../../firebaseConfig';
 import { useAuth } from '../../contexts/AuthContext';
 import { mensagemErroAuth } from '../../utils/firebaseErrors';
+import { COLORS, SHADOWS } from '../../theme/bemviTheme';
 
 export default function EditarMaeScreen({ onVoltarPerfil }) {
   const {
@@ -113,18 +114,18 @@ export default function EditarMaeScreen({ onVoltarPerfil }) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.loginContent}>
-            <Text style={styles.loginTitle}>CORRIGIR CADASTRO</Text>
+            <Text style={styles.loginTitle}>Editar Cadastro</Text>
             <Text style={styles.loginSubtitle}>
               Atualize seus dados pessoais para manter seu perfil correto.
             </Text>
 
-            <View style={styles.cardFilho}>
+            <View style={[styles.cardFilho, SHADOWS.card]}>
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Nome completo</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Digite seu nome completo"
-                  placeholderTextColor="#888"
+                  placeholderTextColor={COLORS.textMuted}
                   value={nomeEdit}
                   onChangeText={setNomeEdit}
                 />
@@ -135,7 +136,7 @@ export default function EditarMaeScreen({ onVoltarPerfil }) {
                 <TextInput
                   style={styles.input}
                   placeholder="Digite seu e-mail"
-                  placeholderTextColor="#888"
+                  placeholderTextColor={COLORS.textMuted}
                   value={emailEdit}
                   onChangeText={setEmailEdit}
                   keyboardType="email-address"
@@ -148,9 +149,10 @@ export default function EditarMaeScreen({ onVoltarPerfil }) {
               style={[styles.btnLogin, salvandoMae && styles.btnDesabilitado]}
               onPress={handleSalvarCorrecaoMae}
               disabled={salvandoMae}
+              activeOpacity={0.85}
             >
               <Text style={styles.btnLoginText}>
-                {salvandoMae ? 'SALVANDO...' : 'SALVAR ALTERAÇÕES'}
+                {salvandoMae ? 'Salvando...' : 'Salvar alterações'}
               </Text>
             </TouchableOpacity>
 
@@ -168,7 +170,7 @@ export default function EditarMaeScreen({ onVoltarPerfil }) {
 const styles = StyleSheet.create({
   containerFilhos: {
     flex: 1,
-    backgroundColor: '#F5F5DC',
+    backgroundColor: COLORS.bgApp,
     paddingHorizontal: 20,
   },
   scrollFilhos: {
@@ -182,22 +184,22 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   loginTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#3E5C5B',
-    marginBottom: 8,
+    fontSize: 24,
+    fontWeight: '800',
+    color: COLORS.textPrimary,
+    marginBottom: 6,
   },
   loginSubtitle: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: 13,
+    color: COLORS.textSecondary,
     marginBottom: 20,
     lineHeight: 20,
   },
   cardFilho: {
-    backgroundColor: '#EFECE2',
+    backgroundColor: COLORS.bgCard,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
-    borderRadius: 14,
+    borderColor: COLORS.border,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 16,
   },
@@ -206,25 +208,25 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#3E5C5B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
+    borderColor: COLORS.border,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 15,
-    color: '#333',
+    fontSize: 14,
+    color: COLORS.textPrimary,
   },
   btnLogin: {
-    backgroundColor: '#3E5C5B',
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
-    paddingVertical: 16,
+    paddingVertical: 15,
     alignItems: 'center',
     marginTop: 6,
   },
@@ -232,10 +234,9 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
   btnLoginText: {
-    color: '#FFF',
-    fontWeight: 'bold',
+    color: COLORS.white,
+    fontWeight: '700',
     fontSize: 15,
-    letterSpacing: 0.8,
   },
   btnVoltar: {
     marginTop: 18,
@@ -243,8 +244,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   btnVoltarText: {
-    color: '#3E5C5B',
-    fontSize: 15,
+    color: COLORS.textSecondary,
+    fontSize: 14,
     fontWeight: '600',
   },
 });

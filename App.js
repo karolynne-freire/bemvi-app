@@ -11,7 +11,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from './firebaseConfig';
-
+import { COLORS } from './src/theme/bemviTheme';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import HeaderHome from './src/components/HeaderHome';
 import TabBar from './src/components/TabBar';
@@ -426,21 +426,21 @@ export default function App() {
 const styles = StyleSheet.create({
   containerLoading: {
     flex: 1,
-    backgroundColor: '#F5F5DC',
+    backgroundColor: COLORS.bgApp,
     alignItems: 'center',
     justifyContent: 'center',
   },
   containerHome: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
   },
   telaMapaEmBranco: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: COLORS.bgApp,
   },
   containerComprovante: {
     flex: 1,
-    backgroundColor: '#F5F5DC',
+    backgroundColor: COLORS.bgApp,
     paddingHorizontal: 20,
     justifyContent: 'center',
   },
@@ -450,53 +450,52 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   comprovanteTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#3E5C5B',
-    marginBottom: 8,
+    fontSize: 24,
+    fontWeight: '800',
+    color: COLORS.textPrimary,
+    marginBottom: 6,
   },
   comprovanteSubtitle: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 20,
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    marginBottom: 18,
     lineHeight: 20,
   },
   cardComprovante: {
-    backgroundColor: '#EFECE2',
+    backgroundColor: COLORS.bgCard,
     borderWidth: 1,
-    borderColor: '#D8D2C6',
-    borderRadius: 14,
+    borderColor: COLORS.border,
+    borderRadius: 18,
     padding: 16,
     marginBottom: 16,
-    gap: 4,
+    gap: 5,
   },
   comprovanteCardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111',
+    color: COLORS.textPrimary,
     marginBottom: 4,
   },
   comprovanteLinha: {
     fontSize: 12,
-    color: '#444',
+    color: COLORS.textSecondary,
   },
   comprovanteErro: {
-    fontSize: 13,
-    color: '#B91C1C',
+    fontSize: 12,
+    color: COLORS.error,
     fontWeight: '600',
     marginTop: 6,
   },
   btnVoltarInicio: {
-    backgroundColor: '#3E5C5B',
+    backgroundColor: COLORS.primary,
     borderRadius: 12,
-    paddingVertical: 16,
+    paddingVertical: 15,
     alignItems: 'center',
     marginTop: 6,
   },
   btnVoltarInicioText: {
-    color: '#FFF',
-    fontWeight: 'bold',
+    color: COLORS.white,
+    fontWeight: '700',
     fontSize: 15,
-    letterSpacing: 0.8,
   },
 });
